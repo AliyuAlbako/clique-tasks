@@ -37,7 +37,7 @@ router = APIRouter()
 
 # Local development: secure=False.
 # Change to True when deploying behind HTTPS.
-COOKIE_SECURE = False
+COOKIE_SECURE = settings.COOKIE_SECURE
 
 COOKIE_NAME = "refresh_token"
 COOKIE_PATH = "/api/auth"
