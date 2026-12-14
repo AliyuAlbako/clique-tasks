@@ -110,7 +110,10 @@ DATABASE_NAME=clique_tasks
 SECRET_KEY=replace_with_a_long_random_secret
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 REFRESH_TOKEN_EXPIRE_DAYS=7
+COOKIE_SECURE=false
 ```
+
+For the deployed HTTPS backend, set `COOKIE_SECURE=true` in the backend hosting environment. This ensures the HTTP-only refresh-token cookie is only sent over HTTPS.
 
 Create the PostgreSQL database named `clique_tasks` (or update the environment values to match your database), then run the migrations:
 
