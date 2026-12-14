@@ -717,3 +717,35 @@
     height: 29px;
   }
 }
+
+
+/* Task-list actions */
+.list-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.list-action-button {
+  padding: 7px 11px;
+  border: 1px solid #e5e5ed;
+  border-radius: 7px;
+  background: #fff;
+  color: #5145e5;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.list-action-button:hover {
+  background: #f0efff;
+}
+
+.list-action-button.delete {
+  color: #dc3545;
+}
+
+.list-action-button.delete:hover {
+  background: #fff0f0;
+}
