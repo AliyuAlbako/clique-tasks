@@ -93,6 +93,15 @@ export const createList = async (listData) => {
   return response.data;
 };
 
+export const updateList = async (listId, listData) => {
+  const response = await api.patch(`/api/lists/${listId}`, listData);
+  return response.data;
+};
+
+export const deleteList = async (listId) => {
+  await api.delete(`/api/lists/${listId}`);
+};
+
 
 
 export const getTasks = async (listId) => {
