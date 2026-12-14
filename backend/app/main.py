@@ -7,6 +7,9 @@ from app.routers.auth import router as auth_router
 from app.routers.lists import router as lists_router
 from app.routers.tasks import router as tasks_router
 from fastapi.middleware.cors import CORSMiddleware
+import logging
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Clique Tasks API",
@@ -44,12 +47,11 @@ def database_health():
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
-
         return {"database": "connected"}
 
     except Exception:
+        logger.exception("DATABASE CONNECTION FAILED")
         return {"database": "disconnected"}
-
 
 app.include_router(
     auth_router,
