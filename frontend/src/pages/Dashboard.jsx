@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import {
   getLists,
   createList,
+  updateList,
+  deleteList,
   getTasks,
   createTask,
   updateTask,
@@ -26,6 +28,7 @@ function Dashboard() {
   const [listsError, setListsError] = useState("");
 
   const [selectedList, setSelectedList] = useState(null);
+  const [editingList, setEditingList] = useState(null);
 
   // Tasks
   const [tasks, setTasks] = useState([]);
@@ -109,7 +112,16 @@ function Dashboard() {
     setActionError("");
   };
 
-  // Create a list
+  // Open list editor
+  const openEditListModal = (list) => {
+    setEditingList(list);
+    setListName(list.name);
+    setListDescription(list.description || "");
+    setCreateListError("");
+    setShowCreateList(true);
+  };
+
+  // Create or update a list
   const handleCreateList = async (e) => {
     e.preventDefault();
 
@@ -122,23 +134,59 @@ function Dashboard() {
       setCreatingList(true);
       setCreateListError("");
 
-      const newList = await createList({
+      const listData = {
         name: listName.trim(),
         description: listDescription.trim() || null,
-      });
+      };
 
-      setLists((previous) => [newList, ...previous]);
+      if (editingList) {
+        const updatedList = await updateList(editingList.id, listData);
+        setLists((previous) =>
+          previous.map((list) =>
+            list.id === editingList.id ? updatedList : list
+          )
+        );
+        if (selectedList?.id === editingList.id) {
+          setSelectedList(updatedList);
+        }
+      } else {
+        const newList = await createList(listData);
+        setLists((previous) => [newList, ...previous]);
+      }
 
       setListName("");
       setListDescription("");
+      setEditingList(null);
       setShowCreateList(false);
     } catch (error) {
       setCreateListError(
         error.response?.data?.detail ||
-          "Unable to create your list."
+          (editingList ? "Unable to update your list." : "Unable to create your list.")
       );
     } finally {
       setCreatingList(false);
+    }
+  };
+
+  // Delete a list and all tasks belonging to it
+  const handleDeleteList = async (list) => {
+    const confirmed = window.confirm(
+      `Delete "${list.name}" and all its tasks? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    try {
+      setActionError("");
+      await deleteList(list.id);
+      setLists((previous) => previous.filter((item) => item.id !== list.id));
+      if (selectedList?.id === list.id) {
+        setSelectedList(null);
+        setTasks([]);
+      }
+    } catch (error) {
+      setListsError(
+        error.response?.data?.detail || "Unable to delete this list."
+      );
     }
   };
 
@@ -523,6 +571,9 @@ function Dashboard() {
                   type="button"
                   className="primary-button"
                   onClick={() => {
+                    setEditingList(null);
+                    setListName("");
+                    setListDescription("");
                     setCreateListError("");
                     setShowCreateList(true);
                   }}
@@ -586,6 +637,28 @@ function Dashboard() {
                             ? "task"
                             : "tasks"}
                         </span>
+                        <div className="list-card-actions">
+                          <button
+                            type="button"
+                            className="list-action-button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditListModal(list);
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="list-action-button delete"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteList(list);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
                     ))}
 
@@ -740,14 +813,17 @@ function Dashboard() {
 
                   <div className="modal-header">
                     <div>
-                      <h2>Create a New List</h2>
-                      <p>Give your list a name and description.</p>
+                      <h2>{editingList ? "Edit List" : "Create a New List"}</h2>
+                      <p>{editingList ? "Update your list details." : "Give your list a name and description."}</p>
                     </div>
 
                     <button
                       type="button"
                       className="modal-close"
-                      onClick={() => setShowCreateList(false)}
+                      onClick={() => {
+                        setShowCreateList(false);
+                        setEditingList(null);
+                      }}
                       disabled={creatingList}
                     >
                       ×
@@ -798,7 +874,10 @@ function Dashboard() {
                       <button
                         type="button"
                         className="cancel-button"
-                        onClick={() => setShowCreateList(false)}
+                        onClick={() => {
+                          setShowCreateList(false);
+                          setEditingList(null);
+                        }}
                         disabled={creatingList}
                       >
                         Cancel
@@ -810,8 +889,8 @@ function Dashboard() {
                         disabled={creatingList}
                       >
                         {creatingList
-                          ? "Creating..."
-                          : "Create List"}
+                          ? (editingList ? "Saving..." : "Creating...")
+                          : (editingList ? "Save Changes" : "Create List")}
                       </button>
                     </div>
 
